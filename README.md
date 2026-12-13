@@ -12,3 +12,7 @@ npm test         # tests unitaires (Vitest)
 npm run e2e      # tests de bout en bout (Playwright, Chromium)
 npm run build    # build statique dans dist/
 ```
+
+## Documentation
+
+- [Collection : format des données et pochettes](docs/collection.md)

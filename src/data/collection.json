@@ -1,0 +1,158 @@
+[
+  {
+    "id": "miles-davis-kind-of-blue",
+    "artist": "Miles Davis",
+    "album": "Kind of Blue",
+    "year": 1959,
+    "genre": "Jazz",
+    "mbid": "8e8a594f-2175-38c7-a871-abb68ec363e7",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_kQdrECE-ozwNQzDlLQT2vsgVQp8DfHElE"
+    },
+    "color": "#1f3a5f"
+  },
+  {
+    "id": "daft-punk-random-access-memories",
+    "artist": "Daft Punk",
+    "album": "Random Access Memories",
+    "year": 2013,
+    "genre": "Électronique",
+    "mbid": "aa997ea0-2936-40bd-884d-3af8a0e064dc",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_kNhM2yaBTOVwrcZJepB1C9P3-n5_Sfy5c"
+    },
+    "color": "#2b2b2b"
+  },
+  {
+    "id": "fleetwood-mac-rumours",
+    "artist": "Fleetwood Mac",
+    "album": "Rumours",
+    "year": 1977,
+    "genre": "Rock",
+    "mbid": "416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_lOWvxbyxSakNJBr3T4taG96SuTihpHGn4"
+    },
+    "color": "#e8e0cf"
+  },
+  {
+    "id": "marvin-gaye-what-s-going-on",
+    "artist": "Marvin Gaye",
+    "album": "What's Going On",
+    "year": 1971,
+    "genre": "Soul",
+    "mbid": "c1fa4d2c-ec62-37d5-b01d-6df7f8fd2c90",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_lYEypqFk5WhTwr0WLgBnl2gN_9KXiO8Oo"
+    },
+    "color": "#6b4a2b"
+  },
+  {
+    "id": "radiohead-ok-computer",
+    "artist": "Radiohead",
+    "album": "OK Computer",
+    "year": 1997,
+    "genre": "Rock alternatif",
+    "mbid": "b1392450-e666-3926-a536-22c65f834433",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_nc6afxSnmK8OFML8dF9q_0D1MBMXsGnL4"
+    },
+    "color": "#8fa7b8"
+  },
+  {
+    "id": "air-moon-safari",
+    "artist": "Air",
+    "album": "Moon Safari",
+    "year": 1998,
+    "genre": "Électronique",
+    "mbid": "b0bf2b77-b8cf-32f6-8893-9741d757b400",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_muokP2ArFXF_yuj0Qnh_5_QmfFMpwqFj4"
+    },
+    "color": "#d9cfa7"
+  },
+  {
+    "id": "herbie-hancock-head-hunters",
+    "artist": "Herbie Hancock",
+    "album": "Head Hunters",
+    "year": 1973,
+    "genre": "Jazz-funk",
+    "mbid": "322f18bb-5491-38e9-9044-c0a468651eec",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_nvlpZLPE7acPh4D5k2lvtdFCe68yEIqV4"
+    },
+    "color": "#c8742a"
+  },
+  {
+    "id": "kate-bush-hounds-of-love",
+    "artist": "Kate Bush",
+    "album": "Hounds of Love",
+    "year": 1985,
+    "genre": "Art pop",
+    "mbid": "017f2a37-a78f-3578-9611-fa40408e5d90",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_ne0me8P06CFeRVibEYGq_xKK3ZwQmI18M"
+    },
+    "color": "#5a3d5c"
+  },
+  {
+    "id": "bon-iver-for-emma-forever-ago",
+    "artist": "Bon Iver",
+    "album": "For Emma, Forever Ago",
+    "year": 2007,
+    "genre": "Folk",
+    "mbid": "187935b5-a0a4-3e6f-9684-48b67a5190a1",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_kyy5OkQL_gicGq5ji_wjRzqp2DOMSKHE8"
+    },
+    "color": "#9c8b6e"
+  },
+  {
+    "id": "stevie-wonder-songs-in-the-key-of-life",
+    "artist": "Stevie Wonder",
+    "album": "Songs in the Key of Life",
+    "year": 1976,
+    "genre": "Soul",
+    "mbid": "ea88b09b-fd34-33cf-a3e5-25a3a2fb4c6f",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_k4vSv0eCh9cJvpsa4hYCcefOMtFYGkrT0"
+    },
+    "color": "#a6422b"
+  },
+  {
+    "id": "portishead-dummy",
+    "artist": "Portishead",
+    "album": "Dummy",
+    "year": 1994,
+    "genre": "Trip-hop",
+    "mbid": "48140466-cff6-3222-bd55-63c27e43190d",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_ml6FroEsQ8i3oiTjJNgpTbb-DzmOtxFvU"
+    },
+    "color": "#7a1f2b"
+  },
+  {
+    "id": "tame-impala-currents",
+    "artist": "Tame Impala",
+    "album": "Currents",
+    "year": 2015,
+    "genre": "Psychédélique",
+    "mbid": "08aa7a6c-3e43-4459-87b2-e47faf3a088a",
+    "youtube": {
+      "type": "playlist",
+      "id": "OLAK5uy_lYdwxvfKoDIiUba2_Dh1Pc-zOLLANCwKY"
+    },
+    "color": "#7b3f8c"
+  }
+]
