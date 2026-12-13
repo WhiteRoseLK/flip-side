@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from './collection.json';
-import { parseCollection } from './collection';
+import { loadCollection, parseCollection } from './collection';
 
 const valid = {
   id: 'portishead-dummy',
@@ -79,5 +79,17 @@ describe('parseCollection', () => {
 
   it('rejects duplicate ids', () => {
     expect(() => parseCollection([valid, valid])).toThrow(/\[1\] id .*duplicate/);
+  });
+});
+
+describe('loadCollection', () => {
+  it('returns the albums when the data is valid', () => {
+    expect(loadCollection([valid])).toEqual({ albums: [valid] });
+  });
+
+  it('returns no albums and the error when the data is invalid', () => {
+    const { albums, error } = loadCollection([{ ...valid, year: 'soon' }]);
+    expect(albums).toEqual([]);
+    expect(error?.message).toMatch(/\[0\] year/);
   });
 });

@@ -101,3 +101,12 @@ export function parseCollection(raw: unknown): Album[] {
   if (errors.length) throw new Error(`collection: invalid data\n${errors.join('\n')}`);
   return albums;
 }
+
+/** Startup variant: never throws, returns the albums or the validation error. */
+export function loadCollection(raw: unknown): { albums: Album[]; error?: Error } {
+  try {
+    return { albums: parseCollection(raw) };
+  } catch (error) {
+    return { albums: [], error: error as Error };
+  }
+}

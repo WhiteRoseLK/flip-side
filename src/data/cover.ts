@@ -15,12 +15,21 @@ export function fallbackColor(album: Album): string {
   return `hsl(${hash % 360}, 35%, 35%)`;
 }
 
+/** Text colour that stays readable on `tint`: dark on light tints, cream otherwise. */
+export function inkFor(tint: string): string {
+  const m = /^#(..)(..)(..)$/.exec(tint);
+  if (!m) return '#f1e4cf';
+  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#1a120c' : '#f1e4cf';
+}
+
 /** Paints a plain cover (flat tint, album and artist) for when the image can't load. */
 export function drawFallbackCover(ctx: CanvasRenderingContext2D, album: Album): void {
   const { width, height } = ctx.canvas;
-  ctx.fillStyle = fallbackColor(album);
+  const tint = fallbackColor(album);
+  ctx.fillStyle = tint;
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#f1e4cf';
+  ctx.fillStyle = inkFor(tint);
   ctx.textAlign = 'center';
   ctx.font = `bold ${Math.round(width / 12)}px Georgia, serif`;
   ctx.fillText(album.album, width / 2, height * 0.45, width * 0.85);

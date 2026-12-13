@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Album } from './collection';
-import { coverUrl, drawFallbackCover, fallbackColor } from './cover';
+import { coverUrl, drawFallbackCover, fallbackColor, inkFor } from './cover';
 
 const album: Album = {
   id: 'air-moon-safari',
@@ -34,6 +34,14 @@ describe('fallbackColor', () => {
   it('is stable per album otherwise', () => {
     expect(fallbackColor(album)).toBe(fallbackColor({ ...album }));
     expect(fallbackColor(album)).not.toBe(fallbackColor({ ...album, id: 'other' }));
+  });
+});
+
+describe('inkFor', () => {
+  it('writes dark on light tints and cream on dark ones', () => {
+    expect(inkFor('#e8e0cf')).toBe('#1a120c');
+    expect(inkFor('#1f3a5f')).toBe('#f1e4cf');
+    expect(inkFor('hsl(10, 35%, 35%)')).toBe('#f1e4cf');
   });
 });
 
