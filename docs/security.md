@@ -2,7 +2,7 @@
 
 ## Politique de sécurité du contenu (CSP)
 
-Le site construit (`npm run build`) porte une Content-Security-Policy dans une balise `<meta>` en tête de `index.html`, ajoutée par un petit plugin Vite (`vite.config.ts`). Un hébergement statique comme GitHub Pages ne permet pas d'envoyer d'en-têtes HTTP : la balise est la seule option. Le serveur de développement n'en a pas, car son rechargement à chaud injecte des scripts en ligne que la politique bloquerait.
+Le site construit (`npm run build`) porte une Content-Security-Policy dans une balise `<meta>` en tête de `index.html`, ajoutée par un petit plugin Vite (`vite.config.ts`). Le site est hébergé sur GitHub Pages, qui ne permet pas d'envoyer d'en-têtes HTTP : la balise est la seule option. Ses sources (`'self'`) suivent le domaine où le site est servi, sans réglage. Le serveur de développement n'en a pas, car son rechargement à chaud injecte des scripts en ligne que la politique bloquerait.
 
 La politique (`src/security/csp.ts`) n'autorise que ce que l'application charge vraiment :
 
