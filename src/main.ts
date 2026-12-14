@@ -42,11 +42,18 @@ const getCover = createCoverLoader<Texture>(async (url) => {
   return texture;
 }, fallbackCoverTexture);
 
+// Each cover comes from Cover Art Archive through two redirects to archive.org, often seconds per
+// hop: fetching it only when its record is focused left the sleeve blank when it came out. Fetch
+// them all once the page itself has loaded (the cache keeps one request per album).
+const preloadCovers = () => albums.forEach((album) => void getCover(album));
+if (document.readyState === 'complete') preloadCovers();
+else window.addEventListener('load', preloadCovers, { once: true });
+
 const shelf = createShelf(stage, albums);
 const setFocus = (index: number | null) => {
   if (!shelf.focus(index)) return;
   overlay.showAlbum(index === null ? null : albums[index]);
-  // Fetch the cover now so it is ready when the record turns towards the camera.
+  // Ask for the cover now, ahead of the others if it is still on its way.
   if (index !== null) void getCover(albums[index]);
 };
 
