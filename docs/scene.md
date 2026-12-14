@@ -20,8 +20,12 @@ Au démarrage, la collection est validée (`loadCollection`) ; si elle est inval
 
 ## Sortir un disque
 
-Le disque suit une machine d'états (`src/record/machine.ts`) : `shelf` → `picked` (il sort et vient face à la caméra) → `open` (vinyle sorti) → `returning` → `shelf`. Les événements incohérents (sortir un second disque, ranger un disque déjà rangé) sont ignorés.
+Le disque suit une machine d'états (`src/record/machine.ts`) : `shelf` → `picked` (il sort et vient face à la caméra) → `open` (vinyle sorti) → `returning` → `shelf`. Pour jouer : `open` → `unsleeving` (pochette grande ouverte) → `placing` (vinyle vers le plateau) → `onDeck` ; ranger depuis la platine passe par `unplacing` puis `returning`. Les événements incohérents (sortir un second disque, ranger un disque déjà rangé) sont ignorés.
 
 L'animation est une seule progression de 0 à 1 (`src/record/pose.ts`), découpée en étapes qui se chevauchent : la pochette glisse hors de l'étagère, vole vers la caméra en pivotant pour montrer sa face, marque une pause, puis son bord ouvert s'entrouvre (la pochette reste de face) et le vinyle glisse hors de la pochette. Ranger rejoue la même progression à l'envers. Avec `prefers-reduced-motion`, elle dure 0,5 s au lieu de 2,4 s.
 
 Pendant qu'un disque est sorti, le parcours de l'étagère est suspendu et un panneau affiche artiste, album, année et genre ; une zone `aria-live` annonce le disque sorti aux lecteurs d'écran.
+
+## Jouer un disque
+
+Depuis le disque sorti, « Jouer » enchaîne une seconde progression (`src/record/playPose.ts`) : la pochette s'ouvre en grand et le vinyle sort complètement, puis le vinyle vole jusqu'au plateau en se couchant pendant que la pochette vide se referme et retourne dans l'étagère. La caméra glisse vers la platine. Ranger rejoue tout à l'envers. Détails de la lecture : [player.md](player.md).

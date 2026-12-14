@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialRecordState, transition, type RecordState } from './machine';
+import { atTurntable, initialRecordState, transition, type RecordState } from './machine';
 
 const at = (phase: RecordState['phase'], index = 2): RecordState =>
   phase === 'shelf' ? { phase } : { phase, index };
@@ -39,5 +39,50 @@ describe('record state machine', () => {
     ['returning', { type: 'putBack' }],
   ])('ignores events that make no sense (%s + %o)', (phase, event) => {
     expect(transition(at(phase), event)).toEqual(at(phase));
+  });
+});
+
+describe('playing the record', () => {
+  it('opens the sleeve wide when asked to play an open record', () => {
+    expect(transition(at('open'), { type: 'play' })).toEqual(at('unsleeving'));
+  });
+
+  it('then carries the vinyl to the turntable', () => {
+    expect(transition(at('unsleeving'), { type: 'animationEnd' })).toEqual(at('placing'));
+    expect(transition(at('placing'), { type: 'animationEnd' })).toEqual(at('onDeck'));
+  });
+
+  it('brings the vinyl back into its sleeve, then the sleeve to the shelf', () => {
+    expect(transition(at('onDeck'), { type: 'putBack' })).toEqual(at('unplacing'));
+    expect(transition(at('placing'), { type: 'putBack' })).toEqual(at('unplacing'));
+    expect(transition(at('unsleeving'), { type: 'putBack' })).toEqual(at('unplacing'));
+    expect(transition(at('unplacing'), { type: 'animationEnd' })).toEqual(at('returning'));
+  });
+
+  it.each<RecordState['phase']>([
+    'shelf',
+    'picked',
+    'unsleeving',
+    'placing',
+    'onDeck',
+    'returning',
+  ])('ignores play while %s', (phase) => {
+    expect(transition(at(phase), { type: 'play' })).toEqual(at(phase));
+  });
+});
+
+describe('atTurntable', () => {
+  it('is true from the flight to the platter until the vinyl leaves it', () => {
+    const phases: RecordState['phase'][] = [
+      'shelf',
+      'picked',
+      'open',
+      'unsleeving',
+      'placing',
+      'onDeck',
+      'unplacing',
+      'returning',
+    ];
+    expect(phases.filter(atTurntable)).toEqual(['placing', 'onDeck', 'unplacing']);
   });
 });

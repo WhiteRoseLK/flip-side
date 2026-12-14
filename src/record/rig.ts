@@ -4,12 +4,14 @@ import {
   Group,
   Mesh,
   MeshStandardMaterial,
+  type Object3D,
   type Texture,
 } from 'three';
 import type { Album } from '../data/collection';
 import { fallbackColor } from '../data/cover';
 import { spineTexture, vinylTexture } from '../scene/textures';
 import { SLEEVE } from '../scene/dimensions';
+import type { PlayPose } from './playPose';
 import type { RecordPose } from './pose';
 
 const BODY_DEPTH = 0.014;
@@ -19,6 +21,13 @@ const VINYL_RADIUS = 0.148;
 export type RecordRig = {
   group: Group;
   apply: (pose: RecordPose) => void;
+  /**
+   * Poses the sleeve and vinyl while playing; once the vinyl leaves the sleeve it is moved to
+   * `world` and posed there, until a later pose puts it back in the sleeve.
+   */
+  applyPlay: (pose: PlayPose, world: Object3D) => void;
+  /** The vinyl mesh, handed to the turntable while it plays. */
+  vinyl: Mesh;
   /** Puts the cover image on the front panel once it has loaded. */
   setCover: (cover: Texture) => void;
   dispose: () => void;
@@ -92,12 +101,30 @@ export function createRecordRig(album: Album): RecordRig {
       // Hidden inside the sleeve until it starts sliding out.
       vinyl.visible = pose.vinylSlide > 0;
     },
+    applyPlay(pose, world) {
+      group.position.set(...pose.sleeve.position);
+      group.rotation.set(pose.sleeve.rotationX, pose.sleeve.rotationY, 0, 'YXZ');
+      hinge.rotation.y = -pose.sleeve.coverAngle;
+      vinyl.visible = true;
+      if (!pose.vinyl) {
+        if (vinyl.parent !== group) group.add(vinyl);
+        vinyl.position.set(pose.vinylSlide, 0, 0.002);
+        vinyl.rotation.set(Math.PI / 2, -pose.vinylSlide * 1.5, 0);
+        return;
+      }
+      if (vinyl.parent !== world) world.add(vinyl);
+      vinyl.position.set(...pose.vinyl.position);
+      // Facing the camera (axis along z) → lying flat (axis up), turning as it travels.
+      vinyl.rotation.set((Math.PI / 2) * (1 - pose.vinyl.flat), -pose.vinyl.spin, 0);
+    },
+    vinyl,
     setCover(cover) {
       front.map = cover;
       front.color.set('#ffffff');
       front.needsUpdate = true;
     },
     dispose() {
+      group.add(vinyl);
       group.removeFromParent();
       group.traverse((o) => {
         if (o instanceof Mesh) o.geometry.dispose();

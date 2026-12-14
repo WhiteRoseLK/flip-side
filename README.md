@@ -12,6 +12,10 @@ Entrée ou un clic sort le disque : il quitte l'étagère, pivote pour montrer s
 
 ![Un disque sort de l'étagère](docs/screenshots/record-pick.gif)
 
+Pour l'écouter, Entrée, le bouton « Jouer » ou un clic sur la platine : la pochette s'ouvre en grand, le vinyle part sur le plateau et la pochette vide retourne dans l'étagère. Le plateau accélère, le bras se pose et la musique démarre sur l'écran de la platine (lecteur YouTube, sans compte). Espace, le bouton ou un clic sur le bras le lève (pause) ou le repose (lecture). Échap remet le disque dans sa pochette, puis dans l'étagère.
+
+![Un disque joue sur la platine](docs/screenshots/play.gif)
+
 ## Développement
 
 ```sh
@@ -27,3 +31,4 @@ npm run build    # build statique dans dist/
 
 - [Collection : format des données et pochettes](docs/collection.md)
 - [Scène : rendu, ambiance et performance](docs/scene.md)
+- [Platine et lecteur YouTube](docs/player.md)

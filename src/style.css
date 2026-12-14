@@ -144,7 +144,46 @@ body::after {
   opacity: 0.7;
 }
 
-.put-back {
+.record-panel .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.record-panel button[hidden] {
+  display: none;
+}
+
+.deck-status {
+  margin: -0.8rem 0 1.2rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.deck-status:empty {
+  display: none;
+}
+
+.deck-status.error {
+  color: #ff9c7a;
+  opacity: 1;
+}
+
+/* On the turntable the screen takes the middle: the panel moves to the bottom left. */
+.record-panel[data-mode='deck'] {
+  max-width: none;
+  top: auto;
+  bottom: 2.5rem;
+  left: 2rem;
+  right: auto;
+  transform: none;
+  animation: none;
+}
+
+.record-panel button {
+  white-space: nowrap;
   font: inherit;
   font-size: 0.85rem;
   color: inherit;
@@ -155,12 +194,17 @@ body::after {
   cursor: pointer;
 }
 
-.put-back:hover,
-.put-back:focus-visible {
+.record-panel button:hover,
+.record-panel button:focus-visible {
   background: rgb(241 228 207 / 0.18);
 }
 
-.put-back kbd {
+.record-panel button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.record-panel kbd {
   font: inherit;
   opacity: 0.6;
   margin-left: 0.4rem;
@@ -184,4 +228,58 @@ body:not([data-record='shelf']) .help-shelf {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* The HTML layer (turntable screen) sits behind the transparent-where-needed WebGL canvas. */
+#app .css3d,
+#app .webgl {
+  position: absolute;
+  inset: 0;
+}
+
+#app .css3d {
+  pointer-events: none;
+}
+
+/*
+ * The screen sits under the canvas; while the record plays, the canvas lets the pointer through
+ * over the screen (see main.ts) so the YouTube player's own controls can be used.
+ */
+#app .webgl.pass-through {
+  pointer-events: none;
+}
+
+.screen {
+  pointer-events: auto;
+  position: relative;
+  width: 640px;
+  height: 360px;
+  background: #050403;
+}
+
+.screen iframe {
+  display: block;
+  border: 0;
+}
+
+.screen-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  font:
+    italic 28px Georgia,
+    serif;
+  color: #f1e4cf;
+  background: radial-gradient(circle, #1b130d, #050403);
+}
+
+.screen-message[hidden] {
+  display: none;
+}
+
+.screen-message.error {
+  color: #ff9c7a;
 }

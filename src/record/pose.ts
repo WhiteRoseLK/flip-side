@@ -26,14 +26,16 @@ export const PICK_PHASES = {
 
 const PULL = 0.14;
 const TILT = 0.16;
-const COVER_FLARE = 0.14;
-const VINYL_OUT = 0.2;
+/** Sleeve edge opening and vinyl travel when only looking at the record. */
+export const COVER_FLARE = 0.14;
+export const VINYL_OUT = 0.2;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const easeInOut = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2);
-const phase = ([start, end]: readonly [number, number], t: number) =>
+/** Eased 0..1 progress of a step whose window is [start, end] within the overall progress `t`. */
+export const phase = ([start, end]: readonly [number, number], t: number) =>
   easeInOut(clamp01((t - start) / (end - start)));
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /**
  * Pose of the record at progress `t` (0: standing on the shelf at `from`, 1: in front of the
