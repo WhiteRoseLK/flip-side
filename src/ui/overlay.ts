@@ -47,7 +47,10 @@ export function createOverlay(root: HTMLElement): Overlay {
          <button type="button" class="put-back">Ranger <kbd>Échap</kbd></button>
        </div>
      </aside>
-     <p class="help help-shelf">← → ou survol pour parcourir · Entrée ou clic pour sortir le disque</p>`,
+     <p class="help help-shelf">
+       <span class="help-mouse">← → ou survol pour parcourir · Entrée ou clic pour sortir le disque</span>
+       <span class="help-touch">Glisse pour parcourir · touche une tranche pour sortir le disque</span>
+     </p>`,
   );
   const caption = root.querySelector<HTMLElement>('.caption')!;
   const panel = root.querySelector<HTMLElement>('.record-panel')!;

@@ -16,6 +16,10 @@ Pour l'écouter, Entrée, le bouton « Jouer » ou un clic sur la platine : la p
 
 ![Un disque joue sur la platine](docs/screenshots/play.gif)
 
+Sur téléphone : glisse le doigt sur l'étagère pour parcourir, touche une tranche pour sortir le disque, puis utilise les boutons du panneau. Les cadrages s'adaptent à l'écran en portrait.
+
+![Flip Side sur téléphone](docs/screenshots/mobile.jpg)
+
 ## Développement
 
 ```sh
@@ -32,3 +36,4 @@ npm run build    # build statique dans dist/
 - [Collection : format des données et pochettes](docs/collection.md)
 - [Scène : rendu, ambiance et performance](docs/scene.md)
 - [Platine et lecteur YouTube](docs/player.md)
+- [Mobile et performances](docs/performance.md)

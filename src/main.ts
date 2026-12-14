@@ -8,10 +8,21 @@ import { atTurntable } from './record/machine';
 import { createPickup } from './record/pickup';
 import { createShelf } from './shelf/shelf';
 import { stepFocus } from './shelf/layout';
+import { createSwipe } from './ui/swipe';
+import { touchCapable } from './ui/device';
+import type { View } from './scene/framing';
+import type { RecordState } from './record/machine';
 import { createOverlay } from './ui/overlay';
 import { createYoutubePlayer } from './player/youtube';
 import { createDeckSession } from './turntable/session';
 import { createTurntable, PLATTER_SPOT } from './turntable/turntable';
+
+/** Camera framing for each moment of the record's life: the turntable from the moment the vinyl
+ * leaves for it until it is back in its sleeve, the record in hand, or the shelf. */
+function viewFor(phase: RecordState['phase']): View {
+  if (atTurntable(phase)) return 'deck';
+  return phase === 'shelf' ? 'shelf' : 'held';
+}
 
 const app = document.getElementById('app')!;
 const overlay = createOverlay(document.body);
@@ -83,9 +94,11 @@ const pickup = createPickup(
     if (record.phase === 'open') overlay.showRecord(album, 'look');
     else if (record.phase === 'onDeck') overlay.showRecord(album, 'deck');
     else overlay.showRecord(null);
-    // Frame the turntable from the moment the vinyl leaves for it until it is back in its sleeve.
-    stage.setView(atTurntable(record.phase) ? 'deck' : 'shelf');
-    if (record.phase !== 'onDeck') stage.renderer.domElement.classList.remove('pass-through');
+    stage.setView(viewFor(record.phase));
+    // A finger cannot hover to reveal the screen: on any touch-capable device, while the record
+    // plays, taps go straight to the YouTube player (the panel buttons drive the arm).
+    const touchOnDeck = touchCapable && record.phase === 'onDeck';
+    stage.renderer.domElement.classList.toggle('pass-through', touchOnDeck);
     refreshScreen();
   },
 );
@@ -121,7 +134,29 @@ const canvas = stage.renderer.domElement;
 const spineAt = (event: MouseEvent) =>
   onShelf() ? shelf.pick(event.clientX, event.clientY) : null;
 
+const swipe = createSwipe();
+let swiped = false;
+
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'touch' && onShelf()) swipe.start(event.clientX);
+});
+
+canvas.addEventListener('pointerup', () => {
+  swiped = swipe.end();
+});
+// The system took the gesture over (scroll, call…): forget it, so the next tap counts.
+canvas.addEventListener('pointercancel', () => {
+  swipe.end();
+  swiped = false;
+});
+
 canvas.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'touch') {
+    // A finger drags along the shelf to browse it; it does not hover.
+    const steps = onShelf() ? swipe.move(event.clientX) : 0;
+    if (steps !== 0) setFocus(stepFocus(shelf.focused, steps, albums.length));
+    return;
+  }
   const index = spineAt(event);
   const onDeck = pickup.state.phase === 'onDeck';
   const target = onDeck ? turntable.pick(event.clientX, event.clientY) : null;
@@ -134,6 +169,11 @@ canvas.addEventListener('pointermove', (event) => {
 turntable.screen.addEventListener('pointerleave', () => canvas.classList.remove('pass-through'));
 
 canvas.addEventListener('click', (event) => {
+  // The tap that ends a swipe is not a choice.
+  if (swiped) {
+    swiped = false;
+    return;
+  }
   const onTurntable = turntable.pick(event.clientX, event.clientY);
   if (pickup.state.phase === 'open' && onTurntable) return pickup.play();
   if (pickup.state.phase === 'onDeck' && onTurntable === 'arm') return session.toggleArm();

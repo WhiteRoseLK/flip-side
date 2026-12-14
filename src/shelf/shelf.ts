@@ -89,10 +89,12 @@ export function createShelf(stage: Stage, albums: Album[]): Shelf {
     let moving = false;
     sleeves.forEach((mesh, i) => {
       const target = i === focused ? PULL_OUT : 0;
+      if (offsets[i] === target) return;
       offsets[i] = damp(offsets[i], target, 14, dt);
       if (settled(offsets[i], target)) offsets[i] = target;
       else moving = true;
       mesh.position.z = restZ + offsets[i];
+      stage.shadowsChanged();
     });
     return moving;
   });
@@ -122,6 +124,7 @@ export function createShelf(stage: Stage, albums: Album[]): Shelf {
     },
     setSleeveVisible(index, visible) {
       sleeves[index].visible = visible;
+      stage.shadowsChanged();
       stage.invalidate();
     },
   };

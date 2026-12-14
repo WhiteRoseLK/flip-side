@@ -13,7 +13,7 @@ import {
 } from 'three';
 import { CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { damp, settled } from '../anim/damp';
-import type { Vec3 } from '../scene/dimensions';
+import { SCREEN, type Vec3 } from '../scene/dimensions';
 import type { Stage } from '../scene/stage';
 import { woodTexture } from '../scene/textures';
 import type { ArmPosition } from './deck';
@@ -28,7 +28,6 @@ const PLATTER_TOP = BASE_TOP + PLATTER.height;
 export const PLATTER_SPOT: Vec3 = [PLATTER.x, PLATTER_TOP + 0.001, BASE.z];
 
 /** Screen: 16:9, rendered by an HTML iframe of SCREEN_PX pixels, scaled into the scene. */
-const SCREEN = { width: 0.4, height: 0.225, x: BASE.x, y: 0.69, z: -0.17 };
 const SCREEN_PX = { width: 640, height: 360 };
 
 const ARM = { x: 0.29, y: BASE_TOP + 0.045, z: -0.15, length: 0.25 };
@@ -154,6 +153,7 @@ export function createTurntable(stage: Stage): Turntable {
     );
     const armSettled =
       settled(arm.rotation.y, goal.swing, 2e-3) && settled(arm.rotation.x, goal.tilt, 2e-3);
+    if (!armSettled || !notified) stage.shadowsChanged();
     if (armSettled && !notified) {
       notified = true;
       armListeners.forEach((fn) => fn(armGoal));
@@ -185,6 +185,7 @@ export function createTurntable(stage: Stage): Turntable {
       platter.attach(vinyl);
       vinyl.position.set(0, PLATTER.height + 0.001, 0);
       vinyl.rotation.set(0, vinyl.rotation.y, 0);
+      stage.shadowsChanged();
     },
     pick(clientX, clientY) {
       pointer.set(...stage.toNdc(clientX, clientY));

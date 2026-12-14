@@ -283,3 +283,108 @@ body:not([data-record='shelf']) .help-shelf {
 .screen-message.error {
   color: #ff9c7a;
 }
+
+.webgl {
+  /* Finger drags browse the shelf instead of scrolling or zooming the page. */
+  touch-action: none;
+}
+
+.help-touch {
+  display: none;
+}
+
+/* Touch screens: no hover, a static grain (cheaper), touch help, larger buttons. */
+@media (pointer: coarse) {
+  .help-mouse {
+    display: none;
+  }
+
+  .help-touch {
+    display: inline;
+  }
+
+  body::after {
+    animation: none;
+  }
+
+  .record-panel button {
+    min-height: 44px;
+    padding-inline: 1.1rem;
+  }
+
+  .record-panel kbd {
+    display: none;
+  }
+}
+
+/* Small or portrait screens: the details panel becomes a bottom sheet. */
+@media (max-width: 700px), (orientation: portrait) {
+  .brand {
+    top: 1rem;
+    left: 1.2rem;
+    font-size: 0.95rem;
+  }
+
+  .record-panel,
+  .record-panel[data-mode='deck'] {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-width: none;
+    transform: none;
+    padding: 1rem 1.2rem calc(1rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgb(18 12 8 / 0.95) 60%, rgb(18 12 8 / 0));
+    animation: none;
+  }
+
+  .record-panel .album {
+    font-size: 1.4rem;
+  }
+
+  .record-panel .meta {
+    margin-bottom: 0.8rem;
+  }
+
+  .caption {
+    bottom: 3.6rem;
+    padding-inline: 1rem;
+    font-size: 1.05rem;
+  }
+
+  .help {
+    padding-inline: 1rem;
+  }
+}
+
+/* Phones held in landscape: little height, so a compact panel. */
+@media (max-height: 500px) {
+  .brand {
+    top: 0.8rem;
+  }
+
+  .record-panel .album {
+    font-size: 1.2rem;
+  }
+
+  .record-panel .meta {
+    margin-bottom: 0.5rem;
+  }
+
+  .deck-status {
+    margin: -0.3rem 0 0.5rem;
+  }
+
+  .record-panel[data-mode='deck'] {
+    bottom: 0.8rem;
+    left: 1rem;
+  }
+
+  .caption {
+    bottom: 2.4rem;
+  }
+
+  .help {
+    bottom: 0.6rem;
+  }
+}

@@ -107,11 +107,13 @@ export function createPickup(
       const target = state.phase === 'returning' ? 0 : 1;
       progress = advance(progress, target, DURATION, dt);
       rig.apply(recordPose(progress, from, HELD_AT));
+      stage.shadowsChanged();
       if (progress !== target) return true;
     } else {
       if (state.phase === 'onDeck') return false; // the turntable owns the vinyl now
       playProgress = advance(playProgress, playTarget, PLAY_DURATION, dt);
       rig.applyPlay(playPose(playProgress, HELD_AT, deck.platter, from), stage.scene);
+      stage.shadowsChanged();
       if (playProgress !== playTarget) return true;
     }
     if (state.phase !== 'open') send({ type: 'animationEnd' });

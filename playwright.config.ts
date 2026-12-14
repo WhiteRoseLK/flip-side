@@ -16,7 +16,14 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: /mobile\.spec/,
       use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--use-gl=swiftshader'] } },
+    },
+    {
+      // Phone in portrait, touch only.
+      name: 'mobile',
+      testMatch: /mobile\.spec/,
+      use: { ...devices['Pixel 7'], launchOptions: { args: ['--use-gl=swiftshader'] } },
     },
   ],
 });
