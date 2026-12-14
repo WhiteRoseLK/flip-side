@@ -6,7 +6,11 @@ Ta collection de vinyles sur une étagère en 3D, à écouter sur la platine.
 
 ## Utilisation
 
-Parcours les tranches avec les flèches ← → ou en survolant l'étagère : la tranche choisie dépasse et sa pochette s'affiche sur le présentoir. Elle reste choisie quand la souris quitte l'étagère, comme au clavier.
+Parcours les tranches avec les flèches ← → ou en survolant l'étagère : la tranche choisie dépasse. Elle reste choisie quand la souris quitte l'étagère, comme au clavier.
+
+Entrée ou un clic sort le disque : il quitte l'étagère, pivote pour montrer sa pochette face à toi, puis la pochette s'entrouvre et le vinyle en glisse. Échap ou le bouton « Ranger » le remet en place.
+
+![Un disque sort de l'étagère](docs/screenshots/record-pick.gif)
 
 ## Développement
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spineOffsets, stepFocus } from './layout';
+import { PULL_OUT, sleevePosition, spineOffsets, stepFocus } from './layout';
 
 describe('spineOffsets', () => {
   it('centres the row of spines around 0', () => {
@@ -30,5 +30,17 @@ describe('stepFocus', () => {
 
   it('returns null on an empty shelf', () => {
     expect(stepFocus(null, 1, 0)).toBeNull();
+  });
+});
+
+describe('sleevePosition', () => {
+  it('stands the sleeve on the shelf at its resting depth', () => {
+    expect(sleevePosition(0.1, -0.05)).toEqual([0.1, 0.1575, -0.05]);
+  });
+
+  it('puts a pulled-out sleeve exactly PULL_OUT in front of its resting spot', () => {
+    const [x, y, z] = sleevePosition(0.1, -0.05, PULL_OUT);
+    expect([x, y]).toEqual([0.1, 0.1575]);
+    expect(z).toBeCloseTo(-0.05 + PULL_OUT);
   });
 });

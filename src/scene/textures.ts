@@ -88,3 +88,64 @@ export function fallbackCoverTexture(album: Album): CanvasTexture {
   drawFallbackCover(ctx, album);
   return toTexture(el);
 }
+
+/** Small deterministic PRNG (mulberry32) so a record looks the same every time. */
+function seededRandom(seed: string): () => number {
+  let a = 0;
+  for (const ch of seed) a = (a * 31 + ch.charCodeAt(0)) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Vinyl face: black grooves with a light sheen and a tinted centre label. */
+export function vinylTexture(album: Album): CanvasTexture {
+  const size = 1024;
+  const [el, ctx] = createCanvas(size, size);
+  const c = size / 2;
+  const random = seededRandom(album.id);
+  ctx.fillStyle = '#0b0908';
+  ctx.beginPath();
+  ctx.arc(c, c, c, 0, Math.PI * 2);
+  ctx.fill();
+  for (let r = c * 0.36; r < c * 0.97; r += 2.2) {
+    ctx.strokeStyle = `rgba(255,255,255,${0.02 + random() * 0.035})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(c, c, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // Two soft highlight wedges, like light catching the grooves.
+  for (const start of [-0.6, Math.PI - 0.6]) {
+    const sheen = ctx.createRadialGradient(c, c, c * 0.35, c, c, c);
+    sheen.addColorStop(0, 'rgba(255,220,180,0)');
+    sheen.addColorStop(0.7, 'rgba(255,220,180,0.08)');
+    sheen.addColorStop(1, 'rgba(255,220,180,0)');
+    ctx.fillStyle = sheen;
+    ctx.beginPath();
+    ctx.moveTo(c, c);
+    ctx.arc(c, c, c * 0.97, start, start + 0.5);
+    ctx.fill();
+  }
+  const tint = fallbackColor(album);
+  ctx.fillStyle = tint;
+  ctx.beginPath();
+  ctx.arc(c, c, c * 0.33, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = inkFor(tint);
+  ctx.textAlign = 'center';
+  ctx.font = `bold ${Math.round(size / 26)}px Georgia, serif`;
+  ctx.fillText(album.artist, c, c - c * 0.13, c * 0.5);
+  ctx.font = `${Math.round(size / 34)}px Georgia, serif`;
+  ctx.fillText(album.album, c, c + c * 0.17, c * 0.5);
+  ctx.fillText(`${album.year}`, c, c + c * 0.25);
+  ctx.fillStyle = '#d8d0c0';
+  ctx.beginPath();
+  ctx.arc(c, c, size * 0.008, 0, Math.PI * 2);
+  ctx.fill();
+  return toTexture(el);
+}

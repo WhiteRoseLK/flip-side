@@ -5,40 +5,38 @@ import {
   MeshStandardMaterial,
   PointLight,
   Raycaster,
+  Vector3,
   Vector2,
-  type Texture,
 } from 'three';
 import type { Album } from '../data/collection';
 import { fallbackColor } from '../data/cover';
 import { damp, settled } from '../anim/damp';
 import type { Stage } from '../scene/stage';
 import { spineTexture, woodTexture } from '../scene/textures';
-import { spineOffsets } from './layout';
+import { SLEEVE, type Vec3 } from '../scene/dimensions';
+import { PULL_OUT, sleevePosition, spineOffsets } from './layout';
 
-const SLEEVE = 0.315;
 const THICKNESS = 0.02;
 const GAP = 0.004;
-const PULL_OUT = 0.05;
 
 const UNIT = { width: 0.9, height: 0.4, depth: 0.34, plank: 0.025 };
 const ROW_X = -0.17;
-const DISPLAY_X = 0.2;
 
 export type Shelf = {
   /** Spine index under the pointer, or null. */
   pick: (clientX: number, clientY: number) => number | null;
   /** Currently focused spine, or null. */
   readonly focused: number | null;
-  /** Pulls out the spine (null: none) and shows its cover; returns false if it was already focused. */
+  /** Pulls out the spine (null: none); returns false if it was already focused. */
   focus: (index: number | null) => boolean;
+  /** World position of a sleeve's centre when pulled out (focused), whatever its animation. */
+  pulledOutPosition: (index: number) => Vec3;
+  /** Hides a sleeve while the record is out of the shelf. */
+  setSleeveVisible: (index: number, visible: boolean) => void;
 };
 
-/** Builds the wooden unit, one sleeve per album and a stand showing the focused cover. */
-export function createShelf(
-  stage: Stage,
-  albums: Album[],
-  getCover: (album: Album) => Promise<Texture>,
-): Shelf {
+/** Builds the wooden unit and one sleeve per album. */
+export function createShelf(stage: Stage, albums: Album[]): Shelf {
   const unit = new Group();
   unit.position.z = -0.2 + UNIT.depth / 2;
   stage.scene.add(unit);
@@ -78,25 +76,13 @@ export function createShelf(
     const spine = new MeshStandardMaterial({ map: spineTexture(album), roughness: 0.65 });
     // BoxGeometry faces: +x, -x, +y, -y, +z (spine, facing the room), -z.
     const mesh = new Mesh(sleeveGeometry, [side, side, side, side, spine, side]);
-    mesh.position.set(ROW_X + x, SLEEVE / 2, restZ);
+    mesh.position.set(...sleevePosition(ROW_X + x, restZ));
     mesh.castShadow = mesh.receiveShadow = true;
     unit.add(mesh);
     return mesh;
   });
 
-  const coverMaterial = new MeshStandardMaterial({ color: '#2a1d15', roughness: 0.5 });
-  const backMaterial = new MeshStandardMaterial({ color: '#1c130d', roughness: 0.8 });
-  // BoxGeometry face 4 (+z) is the front; the cover goes there.
-  const displayFaces = Array(6).fill(backMaterial);
-  displayFaces[4] = coverMaterial;
-  const display = new Mesh(new BoxGeometry(SLEEVE, SLEEVE, 0.004), displayFaces);
-  display.position.set(DISPLAY_X, SLEEVE / 2 + 0.01, -0.02);
-  display.rotation.x = -0.12;
-  display.castShadow = true;
-  unit.add(display);
-
   let focused: number | null = null;
-  let shown: string | null = null;
   const offsets = sleeves.map(() => 0);
 
   stage.onFrame((dt) => {
@@ -110,18 +96,6 @@ export function createShelf(
     });
     return moving;
   });
-
-  const showCover = (album: Album) => {
-    shown = album.id;
-    void getCover(album).then((texture) => {
-      if (shown !== album.id) return;
-      coverMaterial.map = texture;
-      coverMaterial.color.set('#ffffff');
-      coverMaterial.needsUpdate = true;
-      stage.invalidate();
-    });
-  };
-  if (albums.length) showCover(albums[0]);
 
   const raycaster = new Raycaster();
   const pointer = new Vector2();
@@ -139,9 +113,16 @@ export function createShelf(
     focus(index) {
       if (index === focused) return false;
       focused = index;
-      if (index !== null) showCover(albums[index]);
       stage.invalidate();
       return true;
+    },
+    pulledOutPosition(index) {
+      const local = new Vector3(...sleevePosition(sleeves[index].position.x, restZ, PULL_OUT));
+      return unit.localToWorld(local).toArray();
+    },
+    setSleeveVisible(index, visible) {
+      sleeves[index].visible = visible;
+      stage.invalidate();
     },
   };
 }

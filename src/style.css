@@ -106,3 +106,82 @@ body::after {
   font-size: 0.8rem;
   opacity: 0.5;
 }
+
+.record-panel {
+  position: fixed;
+  z-index: 2;
+  right: 6vw;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 18rem;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+  animation: panel-in 0.4s ease-out;
+}
+
+.record-panel[hidden] {
+  display: none;
+}
+
+.record-panel .artist {
+  margin: 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.record-panel .album {
+  margin: 0.3rem 0 0.4rem;
+  font-size: 1.8rem;
+  font-weight: normal;
+  font-style: italic;
+  line-height: 1.15;
+}
+
+.record-panel .meta {
+  margin: 0 0 1.4rem;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.put-back {
+  font: inherit;
+  font-size: 0.85rem;
+  color: inherit;
+  background: rgb(241 228 207 / 0.08);
+  border: 1px solid rgb(241 228 207 / 0.35);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+}
+
+.put-back:hover,
+.put-back:focus-visible {
+  background: rgb(241 228 207 / 0.18);
+}
+
+.put-back kbd {
+  font: inherit;
+  opacity: 0.6;
+  margin-left: 0.4rem;
+}
+
+body:not([data-record='shelf']) .help-shelf {
+  visibility: hidden;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate(1rem, -50%);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
