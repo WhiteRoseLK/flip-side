@@ -127,3 +127,50 @@ test('shows on the screen why a video cannot play', async ({ page }) => {
   await expect(page.getByTestId('screen-message')).toContainText('intégrer');
   await expect(page.getByTestId('deck-status')).toContainText('intégrer');
 });
+
+test('keyboard shortcuts work again once the pointer leaves the YouTube player (#13)', async ({
+  page,
+}) => {
+  await playFirstRecord(page);
+  await untilPlaying(page);
+  await page.waitForTimeout(2500); // camera settles on the turntable
+  const box = (await page.locator('.screen iframe').boundingBox())!;
+
+  // Click inside the player: keyboard focus moves into the iframe.
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
+
+  // Leave the screen, then use the shortcuts.
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height + 120);
+  await page.keyboard.press(' ');
+  await expect.poll(() => body(page, 'deck')).toBe('paused');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => body(page, 'record'), { timeout: LANDING }).toBe('shelf');
+});
+
+test('putting the record back with the button gives the keyboard back to the shelf (#13)', async ({
+  page,
+}) => {
+  await playFirstRecord(page);
+  await untilPlaying(page);
+  // While playing, the player is reachable (Tab, clicks): not inert.
+  await expect(page.locator('.screen')).toHaveJSProperty('inert', false);
+  await page.waitForTimeout(2500);
+  const box = (await page.locator('.screen iframe').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('IFRAME');
+
+  // Put back with the panel button while focus is still in the player (mouse never left it).
+  await page.evaluate(() =>
+    document.querySelector<HTMLButtonElement>('.record-panel .put-back')!.click(),
+  );
+  await expect.poll(() => body(page, 'record'), { timeout: LANDING }).toBe('shelf');
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('IFRAME');
+
+  // The hidden player can no longer take focus, and the shelf answers the arrows again.
+  await expect(page.locator('.screen')).toHaveJSProperty('inert', true);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('caption')).toContainText('Daft Punk');
+});

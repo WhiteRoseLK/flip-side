@@ -9,6 +9,7 @@ import { createPickup } from './record/pickup';
 import { createShelf } from './shelf/shelf';
 import { stepFocus } from './shelf/layout';
 import { createSwipe } from './ui/swipe';
+import { takeFocusBackFromFrame } from './ui/focus';
 import { touchCapable } from './ui/device';
 import type { View } from './scene/framing';
 import type { RecordState } from './record/machine';
@@ -98,11 +99,15 @@ const pickup = createPickup(
     // A finger cannot hover to reveal the screen: on any touch-capable device, while the record
     // plays, taps go straight to the YouTube player (the panel buttons drive the arm).
     const touchOnDeck = touchCapable && record.phase === 'onDeck';
+    // Only a record on the turntable makes the player reachable, by Tab or otherwise.
+    turntable.screen.inert = record.phase !== 'onDeck';
+    if (record.phase !== 'onDeck') takeFocusBackFromFrame();
     stage.renderer.domElement.classList.toggle('pass-through', touchOnDeck);
     refreshScreen();
   },
 );
 document.body.dataset.record = pickup.state.phase;
+turntable.screen.inert = true;
 refreshScreen();
 overlay.onPutBack(() => pickup.putBack());
 overlay.onPlay(() => pickup.play());
@@ -166,7 +171,13 @@ canvas.addEventListener('pointermove', (event) => {
   if (index !== null) setFocus(index);
 });
 // Back on the canvas once the pointer leaves the screen.
-turntable.screen.addEventListener('pointerleave', () => canvas.classList.remove('pass-through'));
+turntable.screen.addEventListener('pointerleave', () => {
+  canvas.classList.remove('pass-through');
+  // Shortcuts work again once the mouse leaves the player it may have clicked into (#13).
+  takeFocusBackFromFrame();
+});
+// Same after a press anywhere else on the page (a finger never "leaves" the screen).
+document.addEventListener('pointerdown', () => takeFocusBackFromFrame(), { capture: true });
 
 canvas.addEventListener('click', (event) => {
   // The tap that ends a swipe is not a choice.
