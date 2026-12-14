@@ -53,7 +53,7 @@ const shelf = createShelf(stage, albums);
 const setFocus = (index: number | null) => {
   if (!shelf.focus(index)) return;
   overlay.showAlbum(index === null ? null : albums[index]);
-  // Ask for the cover now, ahead of the others if it is still on its way.
+  // A record focused before the page has loaded asks for its cover now (cached: once per album).
   if (index !== null) void getCover(albums[index]);
 };
 

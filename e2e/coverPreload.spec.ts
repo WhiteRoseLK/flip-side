@@ -14,7 +14,7 @@ const PIXEL = Buffer.from(
 test('every cover is requested at startup, before any record is focused', async ({ page }) => {
   const urls = parseCollection(collection).map((album) => coverUrl(album));
   const requested = new Set<string>();
-  await page.route(/coverartarchive\.org|archive\.org/, (route) => {
+  await page.route(/archive\.org/, (route) => {
     requested.add(route.request().url());
     return route.fulfill({
       contentType: 'image/png',
