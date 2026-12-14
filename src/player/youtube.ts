@@ -39,6 +39,12 @@ export type YoutubePlayer = {
   onEvent: (fn: (event: PlayerEvent) => void) => void;
 };
 
+/** The IFrame API script, and the path its own widget script is loaded from. */
+export const YOUTUBE_API_URL = 'https://www.youtube.com/iframe_api';
+export const YOUTUBE_WIDGET_PATH = 'https://www.youtube.com/s/player/';
+/** Privacy-enhanced host serving the player iframe. */
+export const YOUTUBE_PLAYER_HOST = 'https://www.youtube-nocookie.com';
+
 /** Human message for a YouTube player error code. */
 export function errorMessage(code: number): string {
   switch (code) {
@@ -66,7 +72,7 @@ export function loadYoutubeApi(): Promise<YTNamespace> {
   return new Promise((resolve, reject) => {
     w.onYouTubeIframeAPIReady = () => resolve(w.YT!);
     const script = document.createElement('script');
-    script.src = 'https://www.youtube.com/iframe_api';
+    script.src = YOUTUBE_API_URL;
     script.onerror = () => reject(new Error('YouTube IFrame API unavailable'));
     document.head.append(script);
   });
@@ -102,7 +108,7 @@ export function createYoutubePlayer(
           [YT.PlayerState.ENDED]: 'ended',
         };
         player = new YT.Player(element, {
-          host: 'https://www.youtube-nocookie.com',
+          host: YOUTUBE_PLAYER_HOST,
           width: '100%',
           height: '100%',
           // `origin` lets the player check who it talks to over postMessage.

@@ -14,6 +14,10 @@ const ytCalls = (page: Page) =>
 async function untilPlaying(page: Page) {
   await expect.poll(() => body(page, 'deck'), { timeout: LANDING }).toBe('playing');
   await expect.poll(async () => (await ytCalls(page)).at(-1), { timeout: LANDING }).toBe('play');
+  // …and the (fake) player has answered that it plays, so no late event can race the test.
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __yt: { state?: number } }).__yt.state))
+    .toBe(1);
 }
 
 test.describe.configure({ timeout: 90_000 });

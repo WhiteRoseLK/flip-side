@@ -3,9 +3,17 @@ import collection from '../src/data/collection.json' with { type: 'json' };
 import { parseCollection } from '../src/data/collection';
 import { coverUrl } from '../src/data/cover';
 
-// Hits Cover Art Archive for real: checks every cover loads with CORS, as a WebGL texture needs.
+// Hits Cover Art Archive for real: checks every cover loads with CORS, as a WebGL texture needs,
+// and that the site's Content-Security-Policy lets them all through (redirects included).
 test('every cover loads cross-origin in the browser', async ({ page }) => {
   const urls = parseCollection(collection).map((album) => coverUrl(album));
+  await page.addInitScript(() => {
+    const violations: string[] = [];
+    (window as unknown as { __csp: string[] }).__csp = violations;
+    document.addEventListener('securitypolicyviolation', (e) =>
+      violations.push(`${e.violatedDirective} ${e.blockedURI}`),
+    );
+  });
   await page.goto('/');
   const results = await page.evaluate(
     (list) =>
@@ -35,4 +43,5 @@ test('every cover loads cross-origin in the browser', async ({ page }) => {
     urls,
   );
   expect(results).toEqual(urls.map(() => 'ok'));
+  expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
 });

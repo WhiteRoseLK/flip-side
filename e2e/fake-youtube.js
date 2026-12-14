@@ -24,7 +24,11 @@
         calls.push(
           arg === undefined ? name : `${name}:${typeof arg === 'string' ? arg : arg.list}`,
         );
-        if (fire !== undefined) setTimeout(() => handlers.onStateChange({ data: fire }), 20);
+        if (fire !== undefined)
+          setTimeout(() => {
+            window.__yt.state = fire;
+            handlers.onStateChange({ data: fire });
+          }, 20);
       };
       return {
         cueVideoById: log('cueVideo'),

@@ -37,3 +37,4 @@ npm run build    # build statique dans dist/
 - [Scène : rendu, ambiance et performance](docs/scene.md)
 - [Platine et lecteur YouTube](docs/player.md)
 - [Mobile et performances](docs/performance.md)
+- [Sécurité : politique de contenu](docs/security.md)
