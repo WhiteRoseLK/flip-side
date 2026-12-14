@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes the site on GitHub Pages (https://whiterose.fr/flip-side/), from main only.
+# Publishes the site on GitHub Pages (https://flipside.whiterose.fr/), from main only.
 on:
   push:
     branches: [main]

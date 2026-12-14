@@ -2,7 +2,7 @@
 
 Ta collection de vinyles sur une étagère en 3D, à écouter sur la platine.
 
-**En ligne : https://whiterose.fr/flip-side/**
+**En ligne : https://flipside.whiterose.fr/**
 
 ![L'étagère de Flip Side](docs/screenshots/shelf.jpg)
 
@@ -31,12 +31,12 @@ npm run lint     # ESLint + Prettier
 npm test         # tests unitaires (Vitest)
 npm run e2e      # tests de bout en bout (Playwright, Chromium)
 npm run build    # build statique dans dist/ (chemins relatifs)
-npm run build:pages  # build pour GitHub Pages, servi sous /flip-side/
+npm run build:pages  # build pour GitHub Pages, servi à la racine du domaine
 ```
 
 ## Déploiement
 
-Chaque push sur `main` publie le site sur GitHub Pages (workflow `.github/workflows/pages.yml`) : build avec le chemin de base `/flip-side/`, servi sur le domaine du compte. La politique de sécurité du contenu est dans la page elle-même, Pages n'envoyant pas d'en-têtes (voir [docs/security.md](docs/security.md)).
+Chaque push sur `main` publie le site sur GitHub Pages (workflow `.github/workflows/pages.yml`) : build avec le chemin de base `/`, servi sur le domaine personnalisé `flipside.whiterose.fr` (réglage Pages du dépôt, enregistrement DNS `CNAME flipside → whiteroselk.github.io`). La politique de sécurité du contenu est dans la page elle-même, Pages n'envoyant pas d'en-têtes (voir [docs/security.md](docs/security.md)).
 
 ## Documentation
 
