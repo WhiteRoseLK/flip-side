@@ -16,6 +16,10 @@ La collection vit dans `src/data/collection.json` : un tableau d'albums, validé
 
 Par défaut, la pochette vient du [Cover Art Archive](https://coverartarchive.org) : `https://coverartarchive.org/release-group/<mbid>/front-500`. Les images sont servies avec CORS, donc utilisables comme textures WebGL. Les champs inconnus sont ignorés. Si une image ne charge pas, une pochette de repli est dessinée (aplat de `color`, titre et artiste).
 
+L'archive est lente : chaque pochette passe par deux redirections (`coverartarchive.org` → `archive.org/download` → un serveur de stockage `dnXXXX.ca.archive.org`) et met couramment 2 à 10 s, parfois plus, bien que les images ne pèsent que 30 à 160 Ko. Toutes les pochettes sont donc demandées dès que la page a fini de charger, sans attendre qu'un disque soit choisi (une requête par album, mise en cache). Tant que la pochette d'un disque sorti n'est pas arrivée, son recto montre la pochette générée (titre et artiste), remplacée par l'image dès qu'elle arrive.
+
+Les pochettes ne sont pas copiées dans le dépôt ni servies par le site : le Cover Art Archive indique que les images appartiennent à leurs ayants droit, sans licence qui permette de les redistribuer. Le navigateur du visiteur les charge depuis l'archive.
+
 ## Ajouter un album
 
 1. Chercher le release group sur MusicBrainz et copier son MBID (dans l'URL `musicbrainz.org/release-group/<mbid>`).

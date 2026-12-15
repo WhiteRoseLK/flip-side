@@ -9,7 +9,7 @@ import {
 } from 'three';
 import type { Album } from '../data/collection';
 import { fallbackColor } from '../data/cover';
-import { spineTexture, vinylTexture } from '../scene/textures';
+import { fallbackCoverTexture, spineTexture, vinylTexture } from '../scene/textures';
 import { SLEEVE } from '../scene/dimensions';
 import type { PlayPose } from './playPose';
 import type { RecordPose } from './pose';
@@ -43,7 +43,9 @@ export function createRecordRig(album: Album): RecordRig {
   const tint = new MeshStandardMaterial({ color: fallbackColor(album), roughness: 0.7 });
   const inner = new MeshStandardMaterial({ color: '#d9cdb6', roughness: 0.9 });
   const spine = new MeshStandardMaterial({ map: spineTexture(album), roughness: 0.65 });
-  const front = new MeshStandardMaterial({ color: fallbackColor(album), roughness: 0.5 });
+  // Until the real cover arrives, the front shows a generated one (tint, title and artist).
+  const placeholder = fallbackCoverTexture(album);
+  const front = new MeshStandardMaterial({ map: placeholder, roughness: 0.5 });
 
   // Box faces: +x, -x, +y, -y, +z, -z.
   const body = new Mesh(new BoxGeometry(SLEEVE, SLEEVE, BODY_DEPTH), [
@@ -120,8 +122,8 @@ export function createRecordRig(album: Album): RecordRig {
     vinyl,
     setCover(cover) {
       front.map = cover;
-      front.color.set('#ffffff');
       front.needsUpdate = true;
+      placeholder.dispose();
     },
     dispose() {
       group.add(vinyl);
@@ -133,6 +135,7 @@ export function createRecordRig(album: Album): RecordRig {
         m.map?.dispose();
         m.dispose();
       }
+      placeholder.dispose();
       front.dispose(); // The cover texture is cached and shared, keep it.
     },
   };
